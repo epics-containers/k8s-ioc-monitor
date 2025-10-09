@@ -1,0 +1,17 @@
+# Changes here will be overwritten by Copier
+_commit: 4.3.0
+_src_path: https://github.com/DiamondLightSource/python-copier-template.git
+author_email: giles.knap@diamond.ac.uk
+author_name: Giles Knap
+description: A web application for monitoring and restarting IOCs running in Kubernetes
+distribution_name: k8s-ioc-monitor
+docker: true
+docker_debug: false
+docs_type: README
+git_platform: github.com
+github_org: epics-containers
+package_name: k8s_ioc_monitor
+pypi: false
+repo_name: k8s-ioc-monitor
+strict_typing: true
+type_checker: pyright
