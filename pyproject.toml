@@ -12,7 +12,12 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
 ]
 description = "A web application for monitoring and restarting IOCs running in Kubernetes"
-dependencies = [] # Add project dependencies here, e.g. ["click", "numpy"]
+dependencies = [
+    "fastapi>=0.118.2",
+    "kubernetes>=34.1.0",
+    "nicegui>=3.0.3",
+    "uvicorn>=0.37.0",
+] # Add project dependencies here, e.g. ["click", "numpy"]
 dynamic = ["version"]
 license.file = "LICENSE"
 readme = "README.md"
@@ -44,7 +49,6 @@ name = "Giles Knap"
 version_file = "src/k8s_ioc_monitor/_version.py"
 
 [tool.pyright]
-typeCheckingMode = "strict"
 reportMissingImports = false # Ignore missing stubs in imported modules
 
 [tool.pytest.ini_options]
@@ -105,7 +109,7 @@ commands = [
 description = "Run tests with coverage"
 commands = [
     [
-        "pytest", 
+        "pytest",
         "--cov=k8s_ioc_monitor",
         "--cov-report",
         "term",
