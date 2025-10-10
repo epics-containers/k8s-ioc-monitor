@@ -32,13 +32,12 @@ class K8sIocs:
             self.in_cluster = False
         self.v1 = client.CoreV1Api()
 
-        # namespace is current in cluster or passed in for outside of cluster
-        if namespace is not None:
-            self.namespace = namespace
-        else:
+        if self.in_cluster:
             ns_path = "/var/run/secrets/kubernetes.io/serviceaccount/namespace"
             with open(ns_path) as f:
                 self.namespace = f.read().strip()
+        else:
+            self.namespace = namespace
 
     def _is_ioc(self, resource) -> bool:
         return resource.metadata.labels is not None and (
