@@ -20,15 +20,10 @@ def show():
     with ui.grid(columns=4):
         for ioc in iocs:
             ui.markdown(f"**{ioc.name}**")
-            ui.button(
-                "logs",
-                on_click=lambda local_ioc=ioc: ui.notify(
-                    f"restart ioc {local_ioc.name}"
-                ),
-            )
-            ui.button("restart", on_click=ui.notify(f"restart ioc {ioc}"))
+            ui.button("logs", on_click=lambda: ui.notify(f"restart ioc {ioc.name}"))
+            ui.button("restart", on_click=lambda: ui.notify(f"restart ioc {ioc.name}"))
             label = "stop" if ioc.enabled else "start"
-            ui.button(label, on_click=ui.notify(f"restart ioc {ioc.name}"))
+            ui.button(label, on_click=lambda: ui.notify(f"restart ioc {ioc.name}"))
 
     # NOTE dark mode will be persistent for each user across tabs and server restarts
     ui.dark_mode().bind_value(settings, "dark_mode")
