@@ -13,9 +13,8 @@ classifiers = [
 ]
 description = "A web application for monitoring and restarting IOCs running in Kubernetes"
 dependencies = [
-    "fastapi>=0.118.2",
+    "kubernetes>=34.1.0",
     "nicegui>=3.0.3",
-    "uvicorn>=0.37.0",
 ] # Add project dependencies here, e.g. ["click", "numpy"]
 dynamic = ["version"]
 license.file = "LICENSE"
