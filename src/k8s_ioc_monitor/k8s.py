@@ -12,7 +12,7 @@ from kubernetes import client, config
 @dataclass
 class Ioc:
     name: str
-    pod_name: str
+    pod: client.V1Pod
     enabled: bool
 
 
@@ -32,13 +32,13 @@ class K8sIocs:
             self.in_cluster = False
         self.v1 = client.CoreV1Api()
 
-        # choose the namespace to search for IOCs in
+        # namespace is current in cluster or passed in for outside of cluster
         if namespace is not None:
-            self.ioc_namespace = namespace
+            self.namespace = namespace
         else:
             ns_path = "/var/run/secrets/kubernetes.io/serviceaccount/namespace"
             with open(ns_path) as f:
-                self.ioc_namespace = f.read().strip()
+                self.namespace = f.read().strip()
 
     def _is_ioc(self, resource) -> bool:
         return resource.metadata.labels is not None and (
@@ -46,24 +46,30 @@ class K8sIocs:
         )
 
     def get_ioc_list(self) -> list[Ioc]:
-        """Output a list cluster addresses of IOCs running in a namespace
-
-        Args:
-            v1: kubernetes client
-            namespace: namespace to get the IOCs from
-        """
+        """Output a list of IOC pods running in a namespace"""
         iocs: list[Ioc] = []
 
-        ret = self.v1.list_namespaced_pod(self.ioc_namespace)
+        ret = self.v1.list_namespaced_pod(self.namespace)
         for pod in ret.items:
             if self._is_ioc(pod):
                 name: str = pod.metadata.labels.get("app", "no app label!")
                 enabled: bool = pod.metadata.labels.get("enabled", True)
-                pod_name: str = pod.metadata.name
-                new_ioc = Ioc(name, pod_name, enabled)
+                new_ioc = Ioc(name, pod, enabled)
                 iocs.append(new_ioc)
 
         return iocs
 
-    def restart(self, name: str):
-        pass
+    def restart(self, ioc: Ioc) -> str:
+        assert isinstance(ioc.pod.metadata, client.V1ObjectMeta)
+        api_response = self.v1.delete_namespaced_pod(
+            ioc.pod.metadata.name, self.namespace
+        )
+        print(api_response)
+        return f"restarting {ioc.name} ..."
+
+    def log(self, ioc: Ioc):
+        assert isinstance(ioc.pod.metadata, client.V1ObjectMeta)
+        api_response = self.v1.read_namespaced_pod_log(
+            name=ioc.pod.metadata.name, namespace=self.namespace, container=ioc.name
+        )
+        return api_response
