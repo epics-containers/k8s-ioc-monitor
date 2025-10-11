@@ -37,6 +37,7 @@ class K8sIocs:
             with open(ns_path) as f:
                 self.namespace = f.read().strip()
         else:
+            assert namespace is not None, "namespace not supplied"
             self.namespace = namespace
 
     def _is_ioc(self, resource) -> bool:
