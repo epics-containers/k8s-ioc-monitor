@@ -2,6 +2,7 @@ from nicegui import ui
 
 from k8s_ioc_monitor.buttons import ActionButton, LogButton
 from k8s_ioc_monitor.data import session_data
+from k8s_ioc_monitor.k8s import K8sIocs
 from k8s_ioc_monitor.theme import frame
 
 
@@ -17,6 +18,7 @@ def ioc_log():
 
 def home():
     k8s = session_data.k8s
+    assert isinstance(k8s, K8sIocs), "k8s object unintialiased"
     iocs = k8s.get_ioc_list()
 
     with frame("IOC Monitoring"):
