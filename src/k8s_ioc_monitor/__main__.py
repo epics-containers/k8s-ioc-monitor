@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from nicegui import app, ui
 
 from k8s_ioc_monitor.data import session_data
-from k8s_ioc_monitor.exceptions import UiError
+from k8s_ioc_monitor.exceptions import handle_exception
 from k8s_ioc_monitor.home import home
 from k8s_ioc_monitor.k8s import K8sIocs
 
@@ -18,11 +18,6 @@ __all__ = ["main"]
 @ui.page("/")
 def start():
     home()
-
-
-def handle_exception(exception: Exception):
-    if isinstance(exception, UiError):
-        ui.notify(f"Error: {exception}", type="negative")
 
 
 app.on_exception(handle_exception)

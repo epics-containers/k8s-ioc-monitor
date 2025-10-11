@@ -14,7 +14,6 @@ from k8s_ioc_monitor.exceptions import UiError
 @dataclass
 class Ioc:
     name: str
-    statefulset: client.V1StatefulSet
     enabled: bool
     restarts: int
 
@@ -49,6 +48,16 @@ class K8sIocs:
             "is_ioc" in resource.metadata.labels or "ioc" in resource.metadata.labels
         )
 
+    def _get_sts(self, name: str) -> client.V1StatefulSet:
+        try:
+            sts = self.apps_api.read_namespaced_stateful_set(
+                name=name, namespace=self.namespace
+            )
+        except Exception as e:
+            raise UiError(f"Error getting statefulset {name}: {e}") from e
+        assert isinstance(sts, client.V1StatefulSet)
+        return sts
+
     def _get_pod(self, sts: client.V1StatefulSet) -> tuple[client.V1Pod, str]:
         assert isinstance(sts.metadata, client.V1ObjectMeta)
         assert isinstance(sts.metadata.labels, dict)
@@ -78,21 +87,28 @@ class K8sIocs:
                 name: str = sts.metadata.labels.get("app", "no app label!")
                 enabled: bool = sts.metadata.labels.get("enabled") != "false"
                 restarts: int = self._get_restarts(sts)
-                new_ioc = Ioc(name, sts, enabled, restarts)
+                new_ioc = Ioc(name, enabled, restarts)
                 iocs.append(new_ioc)
 
         return iocs
 
     def restart(self, ioc: Ioc) -> str:
-        pod, name = self._get_pod(ioc.statefulset)
+        _, name = self._get_pod(self._get_sts(ioc.name))
         print(f"deleting pod {name}")
         self.core_api.delete_namespaced_pod(name=name, namespace=self.namespace)
         return f"restarting {ioc.name} ..."
 
-    def log(self, ioc: Ioc, previous: bool = False) -> str:
-        assert isinstance(ioc.statefulset.metadata, client.V1ObjectMeta)
-        pod, name = self._get_pod(ioc.statefulset)
-        output = self.core_api.read_namespaced_pod_log(
-            name=name, namespace=self.namespace, container=ioc.name, previous=previous
-        )
+    def log(self, ioc: Ioc | None, previous: bool = False) -> str:
+        try:
+            if ioc is None:
+                return "No IOC selected"
+            pod, name = self._get_pod(self._get_sts(ioc.name))
+            output = self.core_api.read_namespaced_pod_log(
+                name=name,
+                namespace=self.namespace,
+                container=ioc.name,
+                previous=previous,
+            )
+        except Exception:
+            output = f"Error getting log for {ioc.name}"
         return output
