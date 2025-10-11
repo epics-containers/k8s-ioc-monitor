@@ -22,9 +22,14 @@ def home():
     iocs = k8s.get_ioc_list()
 
     with frame("IOC Monitoring"):
-        with ui.grid(columns=3):
+        with ui.grid(columns=5).classes():
             for ioc in iocs:
-                ui.markdown(ioc.name).classes("text-bold")
+                ui.markdown(ioc.name).classes("text-bold").style("font-size: 1.3em;")
+                if ioc.enabled:
+                    ui.button("enabled", color="green").style("opacity: 50%")
+                else:
+                    ui.button("disabled", color="red").style("opacity: 50%")
+                ui.button(f"Failures: {ioc.restarts}").style("opacity: 50%")
                 ActionButton(ioc, k8s.restart, "Restart", do_verify=True)
                 LogButton(ioc, k8s.log, "Log", do_verify=False)
 
