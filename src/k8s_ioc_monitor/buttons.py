@@ -26,7 +26,7 @@ class ActionButton(ui.button):
         self.on("click", self.action)
 
     async def action(self) -> None:
-        if await verify(f"{self.text} {self._ioc.name} ??"):
+        if not self._do_verify or await verify(f"{self.text} {self._ioc.name} ??"):
             ui.notify(f"{self.text} {self._ioc.name}")
             session_data.current_log = self._action(self._ioc)
 
