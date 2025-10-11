@@ -45,9 +45,9 @@ def main(args: Sequence[str] | None = None) -> None:
 
 
 # for ui live development uncomment these lines ()
-k8s = K8sIocs("hgv27681")
-session_data.k8s = k8s
-ui.run(title="IOC Monitor")
+# k8s = K8sIocs("hgv27681")
+# session_data.k8s = k8s
+# ui.run(title="IOC Monitor")
 
 if __name__ == "__main__":
     main()

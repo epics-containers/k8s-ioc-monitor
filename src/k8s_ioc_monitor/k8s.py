@@ -98,7 +98,7 @@ class K8sIocs:
         self.core_api.delete_namespaced_pod(name=name, namespace=self.namespace)
         return f"restarting {ioc.name} ..."
 
-    def log(self, ioc: Ioc | None, previous: bool = False) -> str:
+    def log(self, ioc: Ioc, previous: bool = False) -> str:
         try:
             if ioc is None:
                 return "No IOC selected"
