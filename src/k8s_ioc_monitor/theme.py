@@ -1,9 +1,9 @@
 from contextlib import contextmanager
 
-from menu import menu
 from nicegui import ui
 
-from k8s_ioc_monitor.data import user_data
+from k8s_ioc_monitor.data import session_data
+from k8s_ioc_monitor.menu import menu
 
 
 @contextmanager
@@ -14,7 +14,7 @@ def frame(navigation_title: str):
     )
     with ui.header():
         # get list of CSS classes from https://tailwind.build/classes
-        ui.label(user_data.namespace).classes("text-3xl")
+        ui.label(session_data.k8s.namespace).classes("text-3xl")
         ui.space()
         ui.label(navigation_title).classes("text-3xl")
         ui.space()

@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 from nicegui import ui
 
-from k8s_ioc_monitor.data import user_data
+from k8s_ioc_monitor.data import session_data
 from k8s_ioc_monitor.k8s import Ioc
 
 
@@ -27,10 +27,10 @@ class ActionButton(ui.button):
 
     async def action(self) -> None:
         if await verify(f"{self.text} {self._ioc.name} ??"):
-            user_data.current_log = self._action(self._ioc)
+            session_data.current_log = self._action(self._ioc)
 
 
 class LogButton(ActionButton):
     async def action(self) -> None:
-        user_data.current_log = self._action(self._ioc)
+        session_data.current_log = self._action(self._ioc)
         ui.navigate.to("/log")
