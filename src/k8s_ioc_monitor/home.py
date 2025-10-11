@@ -1,0 +1,29 @@
+from nicegui import ui
+
+from k8s_ioc_monitor.buttons import ActionButton, LogButton
+from k8s_ioc_monitor.data import session_data
+from k8s_ioc_monitor.theme import frame
+
+
+@ui.page("/log")
+def ioc_log():
+    with frame("Logging"):
+        ui.button("Back", on_click=lambda: ui.navigate.to("/"))
+        ui.markdown(f"```\n{session_data.current_log}\n```")
+        ui.button("Back", on_click=lambda: ui.navigate.to("/"))
+
+        ui.dark_mode().bind_value(session_data, "dark_mode")
+
+
+def home():
+    k8s = session_data.k8s
+    iocs = k8s.get_ioc_list()
+
+    with frame("IOC Monitoring"):
+        with ui.grid(columns=3):
+            for ioc in iocs:
+                ui.markdown(ioc.name).classes("text-bold")
+                ActionButton(ioc, k8s.restart, "Restart", do_verify=True)
+                LogButton(ioc, k8s.log, "Log", do_verify=False)
+
+        ui.dark_mode().bind_value(session_data, "dark_mode")
