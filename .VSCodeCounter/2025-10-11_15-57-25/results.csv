@@ -1,0 +1,10 @@
+"filename", "language", "Python", "comment", "blank", "total"
+"/home/giles/code/k8s-ioc-monitor/src/k8s_ioc_monitor/__init__.py", "Python", 2, 7, 3, 12
+"/home/giles/code/k8s-ioc-monitor/src/k8s_ioc_monitor/__main__.py", "Python", 27, 3, 14, 44
+"/home/giles/code/k8s-ioc-monitor/src/k8s_ioc_monitor/buttons.py", "Python", 28, 0, 10, 38
+"/home/giles/code/k8s-ioc-monitor/src/k8s_ioc_monitor/data.py", "Python", 8, 0, 6, 14
+"/home/giles/code/k8s-ioc-monitor/src/k8s_ioc_monitor/home.py", "Python", 23, 0, 9, 32
+"/home/giles/code/k8s-ioc-monitor/src/k8s_ioc_monitor/k8s.py", "Python", 50, 10, 16, 76
+"/home/giles/code/k8s-ioc-monitor/src/k8s_ioc_monitor/menu.py", "Python", 7, 0, 5, 12
+"/home/giles/code/k8s-ioc-monitor/src/k8s_ioc_monitor/theme.py", "Python", 20, 2, 5, 27
+"Total", "-", 165, 22, 68, 255

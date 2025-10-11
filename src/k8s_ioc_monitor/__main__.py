@@ -28,12 +28,14 @@ def main(args: Sequence[str] | None = None) -> None:
         action="version",
         version=__version__,
     )
+    parser.add_argument("-d", "--darkmode", action="store_true")
     parser.add_argument("-n", "--namespace")
     parser.add_argument("-p", "--port", type=int, default=8080)
     params = parser.parse_args(args)
 
     k8s = K8sIocs(params.namespace)
     session_data.k8s = k8s
+    session_data.dark_mode = params.darkmode
 
     # For UI dev, move to the root context and drop the reload argument
     ui.run(title="IOC Monitor", reload=False, port=params.port)
