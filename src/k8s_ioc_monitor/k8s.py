@@ -98,17 +98,15 @@ class K8sIocs:
         self.core_api.delete_namespaced_pod(name=name, namespace=self.namespace)
         return f"restarting {ioc.name} ..."
 
-    def log(self, ioc: Ioc, previous: bool = False) -> str:
+    def log(self, ioc_name: str, previous: bool = False) -> str:
         try:
-            if ioc is None:
-                return "No IOC selected"
-            pod, name = self._get_pod(self._get_sts(ioc.name))
+            pod, name = self._get_pod(self._get_sts(ioc_name))
             output = self.core_api.read_namespaced_pod_log(
                 name=name,
                 namespace=self.namespace,
-                container=ioc.name,
+                container=ioc_name,
                 previous=previous,
             )
         except Exception:
-            output = f"Error getting log for {ioc.name}"
+            output = f"Error getting log for {ioc_name}"
         return output

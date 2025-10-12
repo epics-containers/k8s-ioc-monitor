@@ -9,7 +9,6 @@ from k8s_ioc_monitor.k8s import Ioc, K8sIocs
 class SessionData:
     current_ioc: Ioc
     k8s: K8sIocs | None = None
-    dark_mode: bool = False
     previous_log: bool = False
 
 

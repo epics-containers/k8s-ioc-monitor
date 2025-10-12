@@ -1,6 +1,4 @@
-from nicegui import ui
-
-from k8s_ioc_monitor.data import session_data
+from nicegui import app, ui
 
 
 def menu() -> None:
@@ -8,4 +6,4 @@ def menu() -> None:
         ui.link("Home", "/").classes(replace="text-white")
         ui.link("Log", "/log").classes(replace="text-white")
 
-        ui.checkbox("dark").bind_value(session_data, "dark_mode")
+        ui.checkbox("dark").bind_value(app.storage.user, "dark_mode")

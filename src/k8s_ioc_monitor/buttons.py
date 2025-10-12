@@ -34,4 +34,4 @@ class ActionButton(ui.button):
 class LogButton(ActionButton):
     async def action(self) -> None:
         session_data.current_ioc = self._ioc
-        ui.navigate.to("/log")
+        ui.navigate.to(f"/log/{self._ioc.name}")
