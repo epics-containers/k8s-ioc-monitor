@@ -5,9 +5,7 @@ from k8s_ioc_monitor.k8s import K8sIocs
 
 @dataclass
 class SessionData:
-    current_ioc_name: str = "none"
     k8s: K8sIocs | None = None
-    previous_log: bool = False
 
 
 session_data = SessionData()

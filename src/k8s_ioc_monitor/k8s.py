@@ -25,7 +25,7 @@ class K8sIocs:
     """
 
     def __init__(self, namespace: str | None = None):
-        # configure K8S and make a Core API client
+        # configure K8S and make some API clients
         try:
             config.load_incluster_config()
             self.in_cluster = True
@@ -107,6 +107,7 @@ class K8sIocs:
                 container=ioc_name,
                 previous=previous,
             )
-        except Exception:
+        except Exception as e:
+            print(f"Error getting log for {ioc_name}: {e}")
             output = f"Error getting log for {ioc_name}"
         return output

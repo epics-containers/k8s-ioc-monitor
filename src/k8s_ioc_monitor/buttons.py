@@ -2,8 +2,6 @@ from collections.abc import Callable
 
 from nicegui import ui
 
-from k8s_ioc_monitor.data import session_data
-
 
 async def verify(msg: str) -> bool:
     with ui.dialog() as dialog, ui.card():
@@ -25,7 +23,6 @@ class ActionButton(ui.button):
         self.on("click", self.action)
 
     async def action(self) -> None:
-        session_data.current_ioc_name = self._ioc_name
         if not self._do_verify or await verify(f"{self.text} {self._ioc_name} ??"):
             ui.notify(self._action(self._ioc_name))
 

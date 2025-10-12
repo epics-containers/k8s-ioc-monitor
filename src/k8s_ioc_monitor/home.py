@@ -7,8 +7,10 @@ from k8s_ioc_monitor.theme import frame
 
 def create_home() -> None:
     @ui.page("/")
-    def home():
+    async def home():
         iocs = get_k8s().get_ioc_list()
+        # wait for a client to connect so we can use app.storage.tab
+        await ui.context.client.connected()
 
         with frame("IOC Monitoring"):
             with ui.grid(columns=5).classes():
@@ -22,4 +24,4 @@ def create_home() -> None:
                     ActionButton(ioc.name, get_k8s().restart, "Restart", do_verify=True)
                     LogButton(ioc.name, get_k8s().log, "Log", do_verify=False)
 
-            ui.dark_mode().bind_value(app.storage.user, "dark_mode")
+            ui.dark_mode().bind_value(app.storage.tab, "dark_mode")

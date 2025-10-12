@@ -40,14 +40,14 @@ def main(args: Sequence[str] | None = None) -> None:
     k8s = K8sIocs(params.namespace)
     session_data.k8s = k8s
 
-    # ui.run(title="IOC Monitor", reload=False, port=params.port, storage_secret="secret")
-    app.storage.user["dark_mode"] = params.darkmode
+    ui.run(title="IOC Monitor", reload=False, port=params.port, storage_secret="secret")
+    app.storage.tab["dark_mode"] = params.darkmode
 
 
 # for ui live development uncomment these lines ()
-k8s = K8sIocs("hgv27681")
-session_data.k8s = k8s
-ui.run(title="IOC Monitor", storage_secret="secret")
+# k8s = K8sIocs("hgv27681")
+# session_data.k8s = k8s
+# ui.run(title="IOC Monitor", storage_secret="secret")
 
 if __name__ == "__main__":
     main()
