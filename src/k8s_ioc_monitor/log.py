@@ -14,7 +14,7 @@ def log_header() -> None:
 
 @ui.refreshable
 def show_log(ioc_name: str) -> None:
-    print("showning log for ", ioc_name)
+    print("showning log for ", ioc_name, app.storage.user["previous_log"])
     log = get_k8s().log(ioc_name, previous=app.storage.user["previous_log"])
     ui.markdown(f"```\n{log}\n```")
 

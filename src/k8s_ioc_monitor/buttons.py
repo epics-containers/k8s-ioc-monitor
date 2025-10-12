@@ -3,7 +3,6 @@ from collections.abc import Callable
 from nicegui import ui
 
 from k8s_ioc_monitor.data import session_data
-from k8s_ioc_monitor.k8s import Ioc
 
 
 async def verify(msg: str) -> bool:
@@ -17,9 +16,9 @@ async def verify(msg: str) -> bool:
 
 class ActionButton(ui.button):
     def __init__(
-        self, ioc: Ioc, action: Callable[[str], str], *args, do_verify=False, **kwargs
+        self, ioc: str, action: Callable[[str], str], *args, do_verify=False, **kwargs
     ) -> None:
-        self._ioc_name = ioc.name
+        self._ioc_name = ioc
         self._action = action
         self._do_verify = do_verify
         super().__init__(*args, **kwargs)

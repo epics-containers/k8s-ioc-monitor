@@ -19,8 +19,7 @@ def create_home() -> None:
                     t, c = ("enabled", "green") if ioc.enabled else ("disabled", "red")
                     ui.button(t, color=c).style("opacity: 50%")
                     ui.button(f"Failures: {ioc.restarts}").style("opacity: 50%")
-                    ActionButton(ioc, get_k8s().restart, "Restart", do_verify=True)
-                    LogButton(ioc, get_k8s().log, "Log", do_verify=False)
+                    ActionButton(ioc.name, get_k8s().restart, "Restart", do_verify=True)
+                    LogButton(ioc.name, get_k8s().log, "Log", do_verify=False)
 
-            # TODO: review use of session_data, would prefer tab based state
             ui.dark_mode().bind_value(app.storage.user, "dark_mode")
