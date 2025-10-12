@@ -15,17 +15,14 @@ def ioc_log():
 
     @ui.refreshable
     def show_log():
-        print(
-            "showning log for ",
-            session_data.current_ioc.name,
-            session_data.previous_log,
-        )
+        print("showning log for ", session_data.current_ioc.name)
         log = get_k8s().log(
             session_data.current_ioc, previous=session_data.previous_log
         )
         ui.markdown(f"```\n{log}\n```")
 
-    with frame("Logging"):
+    # TODO: review use of session_data, would prefer tab based state
+    with frame(f"Log for {session_data.current_ioc.name}"):
         log_header()
         show_log()
         log_header()
@@ -48,4 +45,5 @@ def home():
                 ActionButton(ioc, get_k8s().restart, "Restart", do_verify=True)
                 LogButton(ioc, get_k8s().log, "Log", do_verify=False)
 
+        # TODO: review use of session_data, would prefer tab based state
         ui.dark_mode().bind_value(session_data, "dark_mode")
