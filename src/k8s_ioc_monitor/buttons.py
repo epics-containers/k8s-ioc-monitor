@@ -17,21 +17,20 @@ async def verify(msg: str) -> bool:
 
 class ActionButton(ui.button):
     def __init__(
-        self, ioc: Ioc, action: Callable[[Ioc], str], *args, do_verify=False, **kwargs
+        self, ioc: Ioc, action: Callable[[str], str], *args, do_verify=False, **kwargs
     ) -> None:
-        self._ioc = ioc
+        self._ioc_name = ioc.name
         self._action = action
         self._do_verify = do_verify
         super().__init__(*args, **kwargs)
         self.on("click", self.action)
 
     async def action(self) -> None:
-        session_data.current_ioc = self._ioc
-        if not self._do_verify or await verify(f"{self.text} {self._ioc.name} ??"):
-            ui.notify(self._action(self._ioc))
+        session_data.current_ioc_name = self._ioc_name
+        if not self._do_verify or await verify(f"{self.text} {self._ioc_name} ??"):
+            ui.notify(self._action(self._ioc_name))
 
 
 class LogButton(ActionButton):
     async def action(self) -> None:
-        session_data.current_ioc = self._ioc
-        ui.navigate.to(f"/log/{self._ioc.name}")
+        ui.navigate.to(f"/log/{self._ioc_name}")

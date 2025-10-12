@@ -92,11 +92,11 @@ class K8sIocs:
 
         return iocs
 
-    def restart(self, ioc: Ioc) -> str:
-        _, name = self._get_pod(self._get_sts(ioc.name))
+    def restart(self, ioc_name: str) -> str:
+        _, name = self._get_pod(self._get_sts(ioc_name))
         print(f"deleting pod {name}")
         self.core_api.delete_namespaced_pod(name=name, namespace=self.namespace)
-        return f"restarting {ioc.name} ..."
+        return f"restarting {ioc_name} ..."
 
     def log(self, ioc_name: str, previous: bool = False) -> str:
         try:
