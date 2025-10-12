@@ -8,12 +8,14 @@ from dataclasses import dataclass
 
 from kubernetes import client, config
 
+from k8s_ioc_monitor.exceptions import UiError
+
 
 @dataclass
 class Ioc:
     name: str
-    pod: client.V1Pod
     enabled: bool
+    restarts: int
 
 
 class K8sIocs:
@@ -30,7 +32,8 @@ class K8sIocs:
         except config.ConfigException:
             config.load_kube_config()
             self.in_cluster = False
-        self.v1 = client.CoreV1Api()
+        self.apps_api = client.AppsV1Api()
+        self.core_api = client.CoreV1Api()
 
         if self.in_cluster:
             ns_path = "/var/run/secrets/kubernetes.io/serviceaccount/namespace"
@@ -45,31 +48,67 @@ class K8sIocs:
             "is_ioc" in resource.metadata.labels or "ioc" in resource.metadata.labels
         )
 
+    def _get_sts(self, name: str) -> client.V1StatefulSet:
+        try:
+            sts = self.apps_api.read_namespaced_stateful_set(
+                name=name, namespace=self.namespace
+            )
+        except Exception as e:
+            raise UiError(f"Error getting statefulset {name}: {e}") from e
+        assert isinstance(sts, client.V1StatefulSet)
+        return sts
+
+    def _get_pod(self, sts: client.V1StatefulSet) -> tuple[client.V1Pod, str]:
+        assert isinstance(sts.metadata, client.V1ObjectMeta)
+        assert isinstance(sts.metadata.labels, dict)
+        label_selector = f"app={sts.metadata.labels.get('app')}"
+        pods = self.core_api.list_namespaced_pod(
+            namespace=self.namespace,
+            label_selector=label_selector,
+        )
+        if len(pods.items) == 0:
+            raise UiError(f"No pods found for statefulset {sts.metadata.name}")
+        return pods.items[0], pods.items[0].metadata.name
+
+    def _get_restarts(self, sts: client.V1StatefulSet) -> int:
+        try:
+            pod, name = self._get_pod(sts)
+            return pod.status.container_statuses[0].restart_count  # type: ignore
+        except Exception:
+            return -1
+
     def get_ioc_list(self) -> list[Ioc]:
         """Output a list of IOC pods running in a namespace"""
         iocs: list[Ioc] = []
 
-        ret = self.v1.list_namespaced_pod(self.namespace)
-        for pod in ret.items:
-            if self._is_ioc(pod):
-                name: str = pod.metadata.labels.get("app", "no app label!")
-                enabled: bool = pod.metadata.labels.get("enabled", True)
-                new_ioc = Ioc(name, pod, enabled)
+        ret = self.apps_api.list_namespaced_stateful_set(self.namespace)
+        for sts in ret.items:
+            if self._is_ioc(sts):
+                name: str = sts.metadata.labels.get("app", "no app label!")
+                enabled: bool = sts.metadata.labels.get("enabled") != "false"
+                restarts: int = self._get_restarts(sts)
+                new_ioc = Ioc(name, enabled, restarts)
                 iocs.append(new_ioc)
 
         return iocs
 
     def restart(self, ioc: Ioc) -> str:
-        assert isinstance(ioc.pod.metadata, client.V1ObjectMeta)
-        api_response = self.v1.delete_namespaced_pod(
-            ioc.pod.metadata.name, self.namespace
-        )
-        print(api_response)
+        _, name = self._get_pod(self._get_sts(ioc.name))
+        print(f"deleting pod {name}")
+        self.core_api.delete_namespaced_pod(name=name, namespace=self.namespace)
         return f"restarting {ioc.name} ..."
 
-    def log(self, ioc: Ioc):
-        assert isinstance(ioc.pod.metadata, client.V1ObjectMeta)
-        api_response = self.v1.read_namespaced_pod_log(
-            name=ioc.pod.metadata.name, namespace=self.namespace, container=ioc.name
-        )
-        return api_response
+    def log(self, ioc: Ioc, previous: bool = False) -> str:
+        try:
+            if ioc is None:
+                return "No IOC selected"
+            pod, name = self._get_pod(self._get_sts(ioc.name))
+            output = self.core_api.read_namespaced_pod_log(
+                name=name,
+                namespace=self.namespace,
+                container=ioc.name,
+                previous=previous,
+            )
+        except Exception:
+            output = f"Error getting log for {ioc.name}"
+        return output
