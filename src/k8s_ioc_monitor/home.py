@@ -23,6 +23,7 @@ def ioc_log():
 
     # TODO: review use of session_data, would prefer tab based state
     with frame(f"Log for {session_data.current_ioc.name}"):
+        session_data.previous_log = False
         log_header()
         show_log()
         log_header()
