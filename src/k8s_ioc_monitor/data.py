@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from k8s_ioc_monitor.k8s import Ioc, K8sIocs
 
 
+# TODO need to review how I do state management. This should really be called
+#  server rather than session state and I really need per user (or tab?)
 @dataclass
 class SessionData:
     current_ioc: Ioc
