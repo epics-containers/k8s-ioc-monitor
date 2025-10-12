@@ -25,7 +25,7 @@ class K8sIocs:
     """
 
     def __init__(self, namespace: str | None = None):
-        # configure K8S and make a Core API client
+        # configure K8S and make some API clients
         try:
             config.load_incluster_config()
             self.in_cluster = True
@@ -92,23 +92,22 @@ class K8sIocs:
 
         return iocs
 
-    def restart(self, ioc: Ioc) -> str:
-        _, name = self._get_pod(self._get_sts(ioc.name))
+    def restart(self, ioc_name: str) -> str:
+        _, name = self._get_pod(self._get_sts(ioc_name))
         print(f"deleting pod {name}")
         self.core_api.delete_namespaced_pod(name=name, namespace=self.namespace)
-        return f"restarting {ioc.name} ..."
+        return f"restarting {ioc_name} ..."
 
-    def log(self, ioc: Ioc, previous: bool = False) -> str:
+    def log(self, ioc_name: str, previous: bool = False) -> str:
         try:
-            if ioc is None:
-                return "No IOC selected"
-            pod, name = self._get_pod(self._get_sts(ioc.name))
+            pod, name = self._get_pod(self._get_sts(ioc_name))
             output = self.core_api.read_namespaced_pod_log(
                 name=name,
                 namespace=self.namespace,
-                container=ioc.name,
+                container=ioc_name,
                 previous=previous,
             )
-        except Exception:
-            output = f"Error getting log for {ioc.name}"
+        except Exception as e:
+            print(f"Error getting log for {ioc_name}: {e}")
+            output = f"Error getting log for {ioc_name}"
         return output
