@@ -58,7 +58,9 @@ class K8sIocs:
         assert isinstance(sts, client.V1StatefulSet)
         return sts
 
-    def _get_pod(self, sts: client.V1StatefulSet) -> tuple[client.V1Pod, str]:
+    def _get_pod(
+        self, sts: client.V1StatefulSet
+    ) -> tuple[client.V1Pod, str, list[str]]:
         assert isinstance(sts.metadata, client.V1ObjectMeta)
         assert isinstance(sts.metadata.labels, dict)
         label_selector = f"app={sts.metadata.labels.get('app')}"
@@ -68,7 +70,11 @@ class K8sIocs:
         )
         if len(pods.items) == 0:
             raise UiError(f"No pods found for statefulset {sts.metadata.name}")
-        return pods.items[0], pods.items[0].metadata.name
+        container_names = [
+            container.name
+            for container in pods.items[0].spec.containers  # type: ignore
+        ]
+        return pods.items[0], pods.items[0].metadata.name, container_names
 
     def _get_restarts(self, sts: client.V1StatefulSet) -> int:
         try:
@@ -93,20 +99,23 @@ class K8sIocs:
         return iocs
 
     def restart(self, ioc_name: str) -> str:
-        _, name = self._get_pod(self._get_sts(ioc_name))
+        _, name, _ = self._get_pod(self._get_sts(ioc_name))
         print(f"deleting pod {name}")
         self.core_api.delete_namespaced_pod(name=name, namespace=self.namespace)
         return f"restarting {ioc_name} ..."
 
     def log(self, ioc_name: str, previous: bool = False) -> str:
         try:
-            pod, name = self._get_pod(self._get_sts(ioc_name))
-            output = self.core_api.read_namespaced_pod_log(
-                name=name,
-                namespace=self.namespace,
-                container=ioc_name,
-                previous=previous,
-            )
+            pod, name, container_names = self._get_pod(self._get_sts(ioc_name))
+            output = ""
+            for container in container_names:
+                log = self.core_api.read_namespaced_pod_log(
+                    name=name,
+                    namespace=self.namespace,
+                    container=container,
+                    previous=previous,
+                )
+                output += f"--- Log for container {container} ---\n{log}\n\n"
         except Exception as e:
             print(f"Error getting log for {ioc_name}: {e}")
             output = f"Error getting log for {ioc_name}"
