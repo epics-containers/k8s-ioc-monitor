@@ -78,7 +78,7 @@ class K8sIocs:
 
     def _get_restarts(self, sts: client.V1StatefulSet) -> int:
         try:
-            pod, name = self._get_pod(sts)
+            pod, _, _ = self._get_pod(sts)
             return pod.status.container_statuses[0].restart_count  # type: ignore
         except Exception:
             return -1
