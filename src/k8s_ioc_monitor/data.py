@@ -13,5 +13,5 @@ session_data = SessionData()
 
 def get_k8s() -> K8sIocs:
     k8s = session_data.k8s
-    assert isinstance(k8s, K8sIocs), "k8s object unintialiased"
+    assert isinstance(k8s, K8sIocs), "k8s object uninitialised"
     return k8s
