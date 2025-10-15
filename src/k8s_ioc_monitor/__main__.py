@@ -32,7 +32,7 @@ def main(args: Sequence[str] | None = None) -> None:
         action="version",
         version=__version__,
     )
-    parser.add_argument("-d", "--darkmode", action="store_true")
+    parser.add_argument("-d", "--dark_mode", action="store_true")
     parser.add_argument("-n", "--namespace")
     parser.add_argument("-p", "--port", type=int, default=8080)
     params = parser.parse_args(args)
@@ -41,7 +41,7 @@ def main(args: Sequence[str] | None = None) -> None:
     session_data.k8s = k8s
 
     ui.run(title="IOC Monitor", reload=False, port=params.port, storage_secret="secret")
-    app.storage.tab["dark_mode"] = params.darkmode
+    app.storage.tab["dark_mode"] = params.dark_mode
 
 
 # for ui live development uncomment these lines ()
