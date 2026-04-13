@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64", "setuptools_scm[toml]>=8"]
+requires = ["setuptools>=82.0.1", "setuptools_scm[toml]>=10.0.5"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -13,8 +13,8 @@ classifiers = [
 ]
 description = "A web application for monitoring and restarting IOCs running in Kubernetes"
 dependencies = [
-    "kubernetes>=34.1.0",
-    "nicegui>=3.0.3",
+    "kubernetes>=35.0.0",
+    "nicegui>=3.10.0",
 ] # Add project dependencies here, e.g. ["click", "numpy"]
 dynamic = ["version"]
 license.file = "LICENSE"
